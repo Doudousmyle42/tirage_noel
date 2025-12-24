@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tirage de Noël en Famille</title>
+    <style>
+        body { font-family: sans-serif; background: #f4f4f4; text-align: center; padding: 20px; }
+        .card { max-width: 400px; margin: 0 auto; background: white; padding: 20px; border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        select, input { padding: 10px; width: 80%; margin: 10px 0; border: 1px solid #ccc; border-radius: 5px; }
+        button { padding: 12px 24px; background: #d32f2f; color: white; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; }
+        #result { display: none; margin-top: 20px; padding: 20px; background: #e8f5e9; border: 2px dashed #2e7d32; border-radius: 10px; }
+        .name { font-size: 1.5em; color: #d32f2f; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h1>🎄 Mon Cadeau Secret 🎄</h1>
+    <p>Sélectionnez votre nom et entrez le code de la famille.</p>
+
+    <select id="userSelect">
+        <option value="">-- Qui es-tu ? --</option>
+        <option value="Doudou">Doudou</option>
+        <option value="Aya">Aya</option>
+        <option value="Diouf">Diouf</option>
+        <option value="Kelly">Kelly</option>
+        <option value="Aicha">Aicha</option>
+        <option value="Tracy">Tracy</option>
+        <option value="Yalé">Yalé</option>
+        <option value="Ya copain">Yacopain</option>
+        <option value="Dwaine">Dwaine</option>
+        <option value="Eve">Eve</option>
+        <option value="Hulina agla">Hulina agla</option>
+        <option value="Maman">Maman</option>
+        <option value="Lauriane">Lauriane</option>
+        <option value="Tonton">Tonton</option>
+    </select>
+
+    <!--<input type="text" id="familyCode" placeholder="Code secret de la famille">-->
+    
+    <br>
+    <button onclick="draw()">Voir mon tirage</button>
+
+    <div id="result">
+        Tu dois offrir un cadeau à :<br>
+        <span class="name" id="targetName"></span>
+    </div>
+</div>
+
+<script>
+    // Liste identique à celle du menu déroulant
+    const names = [
+        "Doudou", "Aya", "Diouf", "Kelly", "Aicha", 
+        "Tracy", "Yalé", "Yacopain", "Dwaine", 
+        "Eve", "Hulina agla", "Maman", 
+        "Lauriane", "Tonton"
+    ];
+
+    // Fonction de mélange "déterministe" basée sur le code secret
+    function seededShuffle(array, seed) {
+        let m = array.length, t, i;
+        // Création d'un générateur de nombres basé sur la chaîne 'seed'
+        let seedNum = 0;
+        for (let j = 0; j < seed.length; j++) seedNum += seed.charCodeAt(j);
+
+        while (m) {
+            i = Math.floor(Math.abs(Math.sin(seedNum++)) * m--);
+            t = array[m];
+            array[m] = array[i];
+            array[i] = t;
+        }
+        return array;
+    }
+
+    function draw() {
+    const userSelect = document.getElementById('userSelect');
+    const user = userSelect.value;
+    
+    // LE CODE SECRET FIXÉ (Ne le changez pas d'un téléphone à l'autre)
+    const codeFixe = "doudou2025"; 
+    
+    if (!user) {
+        alert("Veuillez d'abord sélectionner votre nom !");
+        return;
+    }
+
+    // 1. On prépare la liste originale (doit être la même pour tous)
+    // Assurez-vous que cette liste 'names' est définie en haut de votre script
+    let shuffled = [...names];
+
+    // 2. On mélange la liste de façon déterministe grâce au code fixe
+    seededShuffle(shuffled, codeFixe);
+
+    // 3. Logique de la chaîne (Chaque personne offre au suivant dans la liste mélangée)
+    let target = "";
+    for (let i = 0; i < shuffled.length; i++) {
+        if (shuffled[i] === user) {
+            // Le receveur est l'élément suivant (index + 1)
+            // Si c'est le dernier de la liste, il offre au premier (index 0)
+            let targetIndex = (i + 1) % shuffled.length;
+            target = shuffled[targetIndex];
+            break;
+        }
+    }
+
+    // 4. Affichage du résultat
+    const resultDiv = document.getElementById('result');
+    const targetSpan = document.getElementById('targetName');
+    
+    targetSpan.innerText = target;
+    resultDiv.style.display = 'block';
+
+    // 5. Optionnel : Désactiver le bouton après le tirage pour la confidentialité
+    const drawButton = document.querySelector('button');
+    drawButton.disabled = true;
+    drawButton.innerText = "Tirage effectué";
+    userSelect.disabled = true;
+}
+</script>
+
+</body>
+</html>
