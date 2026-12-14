@@ -1,116 +1,278 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tirage de Noël en Famille</title>
-    <style>
-        body { font-family: sans-serif; background: #f4f4f4; text-align: center; padding: 20px; }
-        .card { max-width: 400px; margin: 0 auto; background: white; padding: 20px; border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
-        select, input { padding: 10px; width: 80%; margin: 10px 0; border: 1px solid #ccc; border-radius: 5px; }
-        button { padding: 12px 24px; background: #d32f2f; color: white; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; }
-        #result { display: none; margin-top: 20px; padding: 20px; background: #e8f5e9; border: 2px dashed #2e7d32; border-radius: 10px; }
-        .name { font-size: 1.5em; color: #d32f2f; font-weight: bold; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tirage de Noël en Famille</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,500&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --night: #0d2a22;
+    --night-2: #12382d;
+    --pine: #1c4d3d;
+    --gold: #e9c46a;
+    --gold-soft: #f4dfa3;
+    --red: #c8423b;
+    --red-dark: #9e2f2a;
+    --cream: #fbf6ec;
+    --ink: #1f2a26;
+    --muted: #6b7a73;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { min-height: 100%; background: var(--night); }
+  body {
+    font-family: "DM Sans", system-ui, sans-serif;
+    color: var(--cream);
+    background:
+      radial-gradient(ellipse 120% 500px at 50% -60px, #2a6a55 0%, transparent 70%),
+      var(--night);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 16px 32px;
+    overflow-x: hidden;
+  }
+
+  /* Neige */
+  .snow { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+  .flake {
+    position: absolute; top: -10px; color: #fff; opacity: .7;
+    animation: fall linear infinite;
+  }
+  @keyframes fall {
+    to { transform: translateY(110vh) translateX(30px); }
+  }
+
+  main { position: relative; z-index: 1; width: 100%; max-width: 460px; }
+
+  header { text-align: center; margin-bottom: 28px; }
+  .eyebrow {
+    display: inline-block; font-size: .75rem; letter-spacing: .18em; text-transform: uppercase;
+    color: var(--gold); border: 1px solid rgba(233,196,106,.4); padding: 6px 14px; border-radius: 999px;
+    margin-bottom: 16px;
+  }
+  h1 {
+    font-family: "Fraunces", Georgia, serif; font-weight: 700;
+    font-size: clamp(2.2rem, 8vw, 3rem); line-height: 1.05; letter-spacing: -.01em;
+  }
+  h1 em { font-style: italic; font-weight: 500; color: var(--gold); }
+  .lead { margin-top: 12px; color: rgba(251,246,236,.75); font-size: 1rem; }
+
+  .card {
+    background: var(--cream); color: var(--ink);
+    border-radius: 22px; padding: 26px 22px 24px;
+    box-shadow: 0 20px 50px rgba(0,0,0,.35);
+    position: relative;
+  }
+  .card::before {
+    content: ""; position: absolute; left: 0; right: 0; top: 0; height: 8px; border-radius: 22px 22px 0 0;
+    background: repeating-linear-gradient(-45deg, var(--red) 0 12px, var(--cream) 12px 24px);
+  }
+
+  .step { font-size: .8rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: 12px; }
+
+  .names { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; }
+  .chip {
+    font: inherit; font-weight: 500; font-size: .98rem;
+    padding: 12px 10px; border-radius: 12px; cursor: pointer;
+    border: 1.5px solid #e3dccd; background: #fff; color: var(--ink);
+    transition: transform .12s ease, border-color .12s, background .12s;
+  }
+  .chip:hover { border-color: var(--pine); }
+  .chip:active { transform: scale(.97); }
+  .chip[aria-pressed="true"] { background: var(--pine); border-color: var(--pine); color: var(--cream); }
+  .chip:disabled { cursor: default; opacity: .45; }
+  .chip[aria-pressed="true"]:disabled { opacity: 1; }
+
+  .cta {
+    margin-top: 20px; width: 100%;
+    font: inherit; font-weight: 700; font-size: 1.05rem;
+    padding: 16px; border: 0; border-radius: 14px; cursor: pointer;
+    background: var(--red); color: #fff;
+    box-shadow: 0 4px 0 var(--red-dark);
+    transition: transform .1s, box-shadow .1s, opacity .2s;
+  }
+  .cta:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 var(--red-dark); }
+  .cta:disabled { background: #b9b2a3; box-shadow: none; cursor: default; }
+  .hint { min-height: 1.2em; margin-top: 10px; text-align: center; font-size: .9rem; color: var(--red); }
+
+  /* Révélation */
+  .reveal { display: none; text-align: center; margin-top: 56px; }
+  .reveal.show { display: block; }
+  .gift {
+    width: 140px; height: 130px; margin: 6px auto 18px; position: relative; cursor: pointer;
+    background: none; border: 0;
+  }
+  .gift .box {
+    position: absolute; bottom: 0; left: 10px; right: 10px; height: 88px;
+    background: var(--red); border-radius: 8px;
+  }
+  .gift .lid {
+    position: absolute; top: 22px; left: 0; right: 0; height: 30px;
+    background: var(--red-dark); border-radius: 8px;
+    transition: transform .6s cubic-bezier(.3,1.6,.5,1);
+    transform-origin: left bottom; z-index: 2;
+  }
+  .gift .ribbon-v { position: absolute; left: 50%; width: 18px; margin-left: -9px; top: 22px; bottom: 0; background: var(--gold); z-index: 3; transition: opacity .3s; }
+  .gift .bow {
+    position: absolute; top: 0; left: 50%; transform: translateX(-50%); z-index: 4;
+    font-size: 34px; line-height: 1; transition: transform .6s cubic-bezier(.3,1.6,.5,1);
+  }
+  .gift.open .lid { transform: translateY(-40px) rotate(-24deg); }
+  .gift.open .bow { transform: translate(-90%, -48px) rotate(-24deg); }
+  .gift:not(.open) { animation: wiggle 2.2s ease-in-out infinite; }
+  @keyframes wiggle {
+    0%, 80%, 100% { transform: rotate(0); }
+    84% { transform: rotate(-5deg); } 88% { transform: rotate(5deg); } 92% { transform: rotate(-3deg); }
+  }
+  .tap { font-size: .95rem; color: var(--muted); }
+
+  .result { display: none; }
+  .result.show { display: block; animation: rise .5s ease both; }
+  @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  .result p { color: var(--muted); }
+  .target {
+    font-family: "Fraunces", Georgia, serif; font-weight: 700;
+    font-size: clamp(2.4rem, 11vw, 3.2rem); color: var(--red); line-height: 1.1;
+    margin: 6px 0 14px;
+  }
+  .secret {
+    display: inline-block; font-size: .85rem; background: #f1ead9; color: var(--ink);
+    padding: 8px 14px; border-radius: 999px;
+  }
+
+  footer { margin-top: 28px; text-align: center; font-size: .8rem; color: rgba(251,246,236,.5); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .flake, .gift:not(.open) { animation: none; }
+    .gift .lid, .gift .bow { transition: none; }
+  }
+</style>
 </head>
 <body>
 
-<div class="card">
-    <h1>🎄 Mon Cadeau Secret 🎄</h1>
-    <p>Sélectionnez votre nom et entrez le code de la famille.</p>
+<div class="snow" aria-hidden="true"></div>
 
-    <select id="userSelect">
-        <option value="">-- Qui es-tu ? --</option>
-        <option value="Aya">Aya</option>
-        <option value="Diouf">Diouf</option>
-        <option value="Kelly">Kelly</option>
-        <option value="Tracy">Tracy</option>
-        <option value="Yalé">Yalé</option>
-        <option value="Dwaine">Dwaine</option>
-        <option value="Eve">Eve</option>
-        <option value="Hulina agla">Hulina agla</option>
-        <option value="Maman">Maman</option>
-        <option value="Tonton">Tonton</option>
-    </select>
+<main>
+  <header>
+    <span class="eyebrow">Noël en famille</span>
+    <h1>Mon cadeau <em>secret</em></h1>
+    <p class="lead">Choisis ton nom pour découvrir à qui tu offres un cadeau.</p>
+  </header>
 
-    <!--<input type="text" id="familyCode" placeholder="Code secret de la famille">-->
-    
-    <br>
-    <button onclick="draw()">Voir mon tirage</button>
-
-    <div id="result">
-        Tu dois offrir un cadeau à :<br>
-        <span class="name" id="targetName"></span>
+  <section class="card">
+    <div id="pick">
+      <p class="step">Qui es-tu ?</p>
+      <div class="names" id="names"></div>
+      <button class="cta" id="drawBtn" disabled>Voir mon tirage</button>
+      <p class="hint" id="hint"></p>
     </div>
-</div>
+
+    <div class="reveal" id="reveal">
+      <button class="gift" id="gift" aria-label="Ouvrir le cadeau">
+        <span class="lid"></span>
+        <span class="box"></span>
+        <span class="ribbon-v"></span>
+        <span class="bow">🎀</span>
+      </button>
+      <p class="tap" id="tap">Touche le cadeau pour l'ouvrir</p>
+
+      <div class="result" id="result">
+        <p>Tu offres un cadeau à</p>
+        <div class="target" id="targetName"></div>
+        <span class="secret">🤫 Chut, c'est un secret !</span>
+      </div>
+    </div>
+  </section>
+
+  <footer>Joyeux Noël 🎄</footer>
+</main>
 
 <script>
-    // Liste identique à celle du menu déroulant
-    const names = [
-        "Doudou", "Aya", "Diouf", "Kelly", "Tracy", "Yalé", "Dwaine", 
-        "Eve", "Hulina agla", "Maman", "Tonton"
-    ];
+  // Liste du tirage (ordre inchangé : il détermine le résultat)
+  const names = [
+    "Doudou", "Aya", "Diouf", "Kelly", "Tracy", "Yalé", "Dwaine",
+    "Eve", "Hulina agla", "Maman", "Tonton"
+  ];
 
-    // Fonction de mélange "déterministe" basée sur le code secret
-    function seededShuffle(array, seed) {
-        let m = array.length, t, i;
-        // Création d'un générateur de nombres basé sur la chaîne 'seed'
-        let seedNum = 0;
-        for (let j = 0; j < seed.length; j++) seedNum += seed.charCodeAt(j);
+  // Code fixe : le même sur tous les téléphones
+  const codeFixe = "doudou2025";
 
-        while (m) {
-            i = Math.floor(Math.abs(Math.sin(seedNum++)) * m--);
-            t = array[m];
-            array[m] = array[i];
-            array[i] = t;
-        }
-        return array;
+  // Mélange déterministe basé sur le code fixe
+  function seededShuffle(array, seed) {
+    let m = array.length, t, i;
+    let seedNum = 0;
+    for (let j = 0; j < seed.length; j++) seedNum += seed.charCodeAt(j);
+    while (m) {
+      i = Math.floor(Math.abs(Math.sin(seedNum++)) * m--);
+      t = array[m]; array[m] = array[i]; array[i] = t;
     }
+    return array;
+  }
 
-    function draw() {
-    const userSelect = document.getElementById('userSelect');
-    const user = userSelect.value;
-    
-    // LE CODE SECRET FIXÉ (Ne le changez pas d'un téléphone à l'autre)
-    const codeFixe = "doudou2025"; 
-    
-    if (!user) {
-        alert("Veuillez d'abord sélectionner votre nom !");
-        return;
-    }
+  function getTarget(user) {
+    const shuffled = seededShuffle([...names], codeFixe);
+    const i = shuffled.indexOf(user);
+    return shuffled[(i + 1) % shuffled.length];
+  }
 
-    // 1. On prépare la liste originale (doit être la même pour tous)
-    // Assurez-vous que cette liste 'names' est définie en haut de votre script
-    let shuffled = [...names];
+  // Boutons des noms (même liste, ordre alphabétique pour l'affichage)
+  const namesEl = document.getElementById('names');
+  const drawBtn = document.getElementById('drawBtn');
+  const hint = document.getElementById('hint');
+  let selected = "";
 
-    // 2. On mélange la liste de façon déterministe grâce au code fixe
-    seededShuffle(shuffled, codeFixe);
+  [...names].sort((a, b) => a.localeCompare(b, 'fr')).forEach(n => {
+    const b = document.createElement('button');
+    b.className = 'chip';
+    b.type = 'button';
+    b.textContent = n;
+    b.setAttribute('aria-pressed', 'false');
+    b.addEventListener('click', () => {
+      selected = n;
+      namesEl.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', c === b ? 'true' : 'false'));
+      drawBtn.disabled = false;
+      drawBtn.textContent = 'Je suis ' + n + ', voir mon tirage';
+      hint.textContent = '';
+    });
+    namesEl.appendChild(b);
+  });
 
-    // 3. Logique de la chaîne (Chaque personne offre au suivant dans la liste mélangée)
-    let target = "";
-    for (let i = 0; i < shuffled.length; i++) {
-        if (shuffled[i] === user) {
-            // Le receveur est l'élément suivant (index + 1)
-            // Si c'est le dernier de la liste, il offre au premier (index 0)
-            let targetIndex = (i + 1) % shuffled.length;
-            target = shuffled[targetIndex];
-            break;
-        }
-    }
+  drawBtn.addEventListener('click', () => {
+    if (!selected) { hint.textContent = "Choisis d'abord ton nom."; return; }
+    document.getElementById('targetName').textContent = getTarget(selected);
+    // On verrouille pour la confidentialité
+    namesEl.querySelectorAll('.chip').forEach(c => c.disabled = true);
+    drawBtn.disabled = true;
+    drawBtn.textContent = 'Tirage effectué';
+    document.getElementById('reveal').classList.add('show');
+    document.getElementById('reveal').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
 
-    // 4. Affichage du résultat
-    const resultDiv = document.getElementById('result');
-    const targetSpan = document.getElementById('targetName');
-    
-    targetSpan.innerText = target;
-    resultDiv.style.display = 'block';
+  const gift = document.getElementById('gift');
+  gift.addEventListener('click', () => {
+    if (gift.classList.contains('open')) return;
+    gift.classList.add('open');
+    document.getElementById('tap').style.display = 'none';
+    document.getElementById('result').classList.add('show');
+  });
 
-    // 5. Optionnel : Désactiver le bouton après le tirage pour la confidentialité
-    const drawButton = document.querySelector('button');
-    drawButton.disabled = true;
-    drawButton.innerText = "Tirage effectué";
-    userSelect.disabled = true;
-}
+  // Flocons
+  const snow = document.querySelector('.snow');
+  for (let k = 0; k < 28; k++) {
+    const f = document.createElement('span');
+    f.className = 'flake';
+    f.textContent = '❄';
+    f.style.left = Math.random() * 100 + 'vw';
+    f.style.fontSize = (8 + Math.random() * 10) + 'px';
+    f.style.animationDuration = (8 + Math.random() * 10) + 's';
+    f.style.animationDelay = (-Math.random() * 18) + 's';
+    f.style.opacity = (.3 + Math.random() * .5).toFixed(2);
+    snow.appendChild(f);
+  }
 </script>
 
 </body>
