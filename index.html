@@ -199,7 +199,9 @@
   ];
 
   // Code fixe : le même sur tous les téléphones
-  const codeFixe = "doudou2025";
+  const codeFixe = "doudou2026";
+  // Code de l'an dernier : sert à éviter de retomber sur la même personne
+  const codeAnDernier = "doudou2025";
 
   // Mélange déterministe basé sur le code fixe
   function seededShuffle(array, seed) {
@@ -213,10 +215,24 @@
     return array;
   }
 
+  // Paires d'un tirage : chacun offre à la personne suivante
+  function pairs(seed) {
+    const s = seededShuffle([...names], seed);
+    const p = {};
+    s.forEach((n, i) => { p[n] = s[(i + 1) % s.length]; });
+    return p;
+  }
+
+  // Tirage de l'année : on remélange tant que quelqu'un
+  // retombe sur la même personne que l'an dernier
+  const anDernier = pairs(codeAnDernier);
+  let tirage = pairs(codeFixe);
+  for (let k = 1; names.some(n => tirage[n] === anDernier[n]); k++) {
+    tirage = pairs(codeFixe + "-" + k);
+  }
+
   function getTarget(user) {
-    const shuffled = seededShuffle([...names], codeFixe);
-    const i = shuffled.indexOf(user);
-    return shuffled[(i + 1) % shuffled.length];
+    return tirage[user];
   }
 
   // Boutons des noms (même liste, ordre alphabétique pour l'affichage)
